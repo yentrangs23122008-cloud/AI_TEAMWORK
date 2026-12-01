@@ -134,17 +134,13 @@ export default function Home() {
   }, [loadWorkspaceData]);
 
   useEffect(() => {
-    let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!alive) return;
-      setSession(data.session);
-      setAuthLoading(false);
-    }).catch(() => { if (alive) setAuthLoading(false); });
+    // INITIAL_SESSION restores the saved browser session; subsequent events keep
+    // the UI in sync with sign-in, sign-out and token refresh without racing getSession().
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       setAuthLoading(false);
     });
-    return () => { alive = false; listener.subscription.unsubscribe(); };
+    return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
