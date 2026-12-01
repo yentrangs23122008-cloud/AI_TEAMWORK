@@ -179,7 +179,7 @@ export default function Home() {
     event.preventDefault(); setAuthBusy(true); setAuthMessage("");
     try {
       if (authMode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword, options: { data: { full_name: authName.trim() } } });
+        const { data, error } = await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword, options: { data: { full_name: authName.trim() }, emailRedirectTo: "https://ai-teamwork-lovat.vercel.app/" } });
         if (error) throw error;
         setAuthMessage(data.session ? "Tạo tài khoản thành công." : "Đã tạo tài khoản. Hãy mở email và xác nhận trước khi đăng nhập.");
         if (!data.session) setAuthMode("login");
