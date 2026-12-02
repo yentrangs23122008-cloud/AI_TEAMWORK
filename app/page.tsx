@@ -192,18 +192,19 @@ export default function Home() {
     event.preventDefault();
     if (!currentUser || workspaceName.trim().length < 2) return;
     setWorkspaceBusy(true); setNotice("");
-    const { data, error } = await supabase.from("workspaces").insert({ name: workspaceName.trim(), owner_id: currentUser.id }).select("id,name,invite_code,owner_id").single();
+    const { data, error } = await supabase.rpc("create_workspace", { p_name: workspaceName.trim() });
     if (error || !data) setNotice("Không tạo được nhóm: " + (error?.message || "Lỗi không xác định."));
     else {
-      setWorkspace(data as Workspace);
-      await loadWorkspaceData(data.id);
+      const createdWorkspace = data as Workspace;
+      setWorkspace(createdWorkspace);
+      await loadWorkspaceData(createdWorkspace.id);
       setNotice("Đã tạo nhóm. Gửi mã tham gia cho các thành viên.");
       // Copy the old personal tasks into the new shared workspace when the legacy table is available.
       const { data: oldTasks } = await supabase.from("tasks").select("title,completed").eq("user_id", currentUser.id).limit(100);
       if (oldTasks?.length) {
-        const rows = oldTasks.map((t: any) => ({ workspace_id: data.id, title: t.title, status: t.completed ? "done" : "todo", created_by: currentUser.id }));
+        const rows = oldTasks.map((t: any) => ({ workspace_id: createdWorkspace.id, title: t.title, status: t.completed ? "done" : "todo", created_by: currentUser.id }));
         const { error: copyError } = await supabase.from("team_tasks").insert(rows);
-        if (!copyError) await loadWorkspaceData(data.id);
+        if (!copyError) await loadWorkspaceData(createdWorkspace.id);
       }
     }
     setWorkspaceBusy(false);
